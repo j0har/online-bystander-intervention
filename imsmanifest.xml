@@ -1,0 +1,49 @@
+<?xml version="1.0" standalone="no" ?>
+<manifest identifier="DBI_BYSTANDER_INTERVENTION" version="1"
+  xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+  xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+                       http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+
+  <organizations default="DBI_ORG">
+    <organization identifier="DBI_ORG">
+      <title>Online Bystander Intervention</title>
+      <item identifier="ITEM_1" identifierref="RES_1">
+        <title>Online Bystander Intervention</title>
+      </item>
+    </organization>
+  </organizations>
+
+  <resources>
+    <resource identifier="RES_1" type="webcontent" adlcp:scormtype="sco" href="index.html">
+      <file href="index.html"/>
+      <file href="styles.css"/>
+      <file href="app.js"/>
+      <file href="src/appShell.js"/>
+      <file href="src/data.js"/>
+      <file href="src/render.js"/>
+      <file href="src/scorm.js"/>
+      <file href="src/xapi.js"/>
+      <file href="assets/icons/icon-5d-delay-white.svg"/>
+      <file href="assets/icons/icon-5d-delegate-white.svg"/>
+      <file href="assets/icons/icon-5d-direct-white.svg"/>
+      <file href="assets/icons/icon-5d-distract-white.svg"/>
+      <file href="assets/icons/icon-5d-document-white.svg"/>
+      <file href="assets/illustrations/Diverse-Team--Streamline-Brooklyn.svg"/>
+      <file href="assets/illustrations/Remote-Team--Streamline-Brooklyn.svg"/>
+      <file href="assets/illustrations/Video-Conference-4--Streamline-Brooklyn.svg"/>
+      <file href="assets/illustrations/scenario-1-puzzle-piece.svg"/>
+      <file href="assets/illustrations/scenario-2-puzzle-piece.svg"/>
+      <file href="assets/illustrations/scenario-3-puzzle-piece.svg"/>
+      <file href="assets/illustrations/scenario-4-puzzle-piece.svg"/>
+      <file href="assets/illustrations/scenario-5-puzzle-piece.svg"/>
+    </resource>
+  </resources>
+
+</manifest>

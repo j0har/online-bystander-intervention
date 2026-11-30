@@ -1,0 +1,745 @@
+:root {
+  --color-bg: #F6F1EB;
+  --color-bg-weighted: #EDE5DA;
+  --color-accent: #A0596A;        /* also the Direct token */
+  --color-text: #2A1F1A;
+  --color-text-secondary: #6B5B52;
+  --color-surface: #FFFFFF;
+
+  /* D tokens must stay at 4.5:1 or better as text on --color-bg;
+     --color-d-direct is 4.53:1, with almost no margin. */
+  --color-d-distract: #916339;
+  --color-d-delegate: #627066;
+  --color-d-document: #776498;
+  --color-d-delay: #796A5B;
+  --color-d-direct: #A0596A;
+
+  --font-heading: "Fraunces", Georgia, serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  /* 8px-based spacing scale */
+  --space-1: 0.5rem;
+  --space-2: 0.75rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+  --space-7: 4rem;
+
+  --radius: 0.5rem;
+  --max-width: 42rem;
+  --transition-screen: 320ms ease;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  transition: background-color var(--transition-screen);
+}
+
+h1, h2 {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 0 0 var(--space-3);
+  color: var(--color-text);
+}
+
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+
+p { margin: 0 0 var(--space-3); }
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--color-accent);
+  color: #fff;
+  padding: var(--space-2) var(--space-3);
+  z-index: 100;
+  border-radius: 0 0 var(--radius) 0;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+/* Persistent header (#progress): back arrow and the five D slots in one
+   row, unboxed on the page background so the screen card is the only
+   surface. Slots are aria-hidden; the back button stays exposed. Screen
+   readers get position from each screen's h1. */
+.progress-indicator {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-3);
+}
+
+/* The container is empty on the splash screen. */
+.progress-indicator:empty {
+  padding: 0;
+}
+
+/* The arrow is absolutely positioned within this row so the slots stay
+   centered whether or not a back arrow is present. */
+.app-header__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+}
+
+/* No negative margin here: on an absolutely positioned element, `top`
+   locates the margin edge, so a negative margin would pull the visible box
+   away from where `left: 0; top: 50%` puts it. Padding alone gives a
+   comfortable tap target without that offset. */
+.app-header__back {
+  position: absolute;
+  left: calc(var(--space-1) * -1);
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: var(--space-1);
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.app-header__back:hover { color: var(--color-accent); }
+
+.app-header__back:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.app-header__slots {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* The three states differ in fill and outline as well as hue, so they read
+   without color: upcoming is a faint icon, in play adds a solid ring, earned
+   fills with the D color.
+   The icon files are white strokes, so the icon is drawn as a mask and
+   tinted per state. */
+.d-slot {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.d-slot__icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  -webkit-mask: var(--slot-icon) center / contain no-repeat;
+  mask: var(--slot-icon) center / contain no-repeat;
+  background: rgba(42, 31, 26, 0.32);
+}
+
+.d-slot--upcoming {
+  background: rgba(42, 31, 26, 0.06);
+}
+
+.d-slot--in-play {
+  border-color: var(--color-text);
+}
+
+.d-slot--in-play .d-slot__icon {
+  background: var(--color-text);
+}
+
+.d-slot--earned {
+  border-color: var(--slot-color);
+  background: var(--slot-color);
+}
+
+.d-slot--earned .d-slot__icon {
+  background: #fff;
+}
+
+#app {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+}
+
+.screen {
+  outline: none;
+}
+
+.screen--weighted {
+  background: var(--color-bg-weighted);
+  margin: calc(var(--space-5) * -1) calc(var(--space-4) * -1) 0;
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius);
+}
+
+.screen__body p { margin-bottom: var(--space-3); }
+
+/* Splash: the illustration is width-driven, not height-capped, so it reads
+   as a substantial image. */
+.screen--splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-5);
+}
+
+/* aspect-ratio reserves the image's box before the SVG loads, so content
+   doesn't jump; valid because the source SVG is square (400x400). */
+.splash-graphic {
+  width: 100%;
+  max-width: min(320px, 88vw);
+  aspect-ratio: 1 / 1;
+  height: auto;
+  margin-bottom: var(--space-4);
+}
+
+.screen--splash h1 {
+  font-size: 2.125rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-2);
+}
+
+@media (min-width: 640px) {
+  .splash-graphic { max-width: 380px; }
+  .screen--splash h1 {
+    font-size: 2.875rem;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    max-width: 40rem;
+  }
+}
+
+.splash-subtitle {
+  color: var(--color-text-secondary);
+  font-size: 1.0625rem;
+  margin: 0 0 var(--space-5);
+}
+
+.screen--splash .btn-continue {
+  margin-top: 0;
+}
+
+.screen__body strong { font-weight: 500; color: var(--color-text); }
+
+/* Header illustration: full, uncropped square art, width-driven and
+   centered like .splash-graphic but capped smaller. aspect-ratio reserves
+   its box to avoid layout shift. */
+.intro-illustration {
+  display: block;
+  width: 100%;
+  max-width: min(240px, 60vw);
+  aspect-ratio: 1 / 1;
+  height: auto;
+  margin: 0 auto var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .intro-illustration { max-width: 280px; }
+}
+
+.btn-continue,
+.btn-submit {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+  cursor: pointer;
+  margin-top: var(--space-4);
+}
+
+.btn-continue:hover,
+.btn-submit:hover {
+  background: #8c4a59;
+  border-color: #8c4a59;
+}
+
+.btn-continue:focus-visible,
+.btn-submit:focus-visible,
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.intro { color: var(--color-text-secondary); }
+
+/* No shared `.card` base: a shared `.card p` rule would outrank
+   `.phase-card__eyebrow` and `.phase-card__definition` on specificity, so
+   `.phase-card` is fully self-specified. */
+/* Negative top margin cancels #app's own padding-top, then the card's own
+   floating design (drop shadow) provides the visual gap — matches the
+   16px header-to-content gap that .screen--weighted screens get via the
+   same technique. */
+.screen--phasecard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: calc(var(--space-5) * -1);
+}
+
+.phase-card {
+  max-width: var(--max-width);
+  width: 100%;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10), 0 14px 30px -14px rgba(0, 0, 0, 0.34);
+}
+
+.phase-card__header {
+  background: var(--card-color, var(--color-accent));
+  padding: var(--space-4) var(--space-4) var(--space-5);
+}
+
+.phase-card__header-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.phase-card__icon-disc {
+  width: 4.5rem;
+  height: 4.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phase-card__icon-disc .icon-5d {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.phase-card__eyebrow {
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  /* Opaque white: translucent white fails 4.5:1 on the D-color band. Size,
+     case and tracking carry the hierarchy, so a changed D hex needs no
+     recheck. */
+  color: #fff;
+  margin: 0 0 0.25rem;
+}
+
+.phase-card__header-text h2 {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #fff;
+  margin: 0;
+}
+
+.phase-card__body {
+  background: var(--color-surface);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  /* Hairline seam between the header band and the white body. */
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.phase-card__definition {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.3125rem;
+  line-height: 1.3;
+  color: var(--color-text);
+  margin: 0 0 var(--space-4);
+}
+
+.phase-card__section {
+  border-top: 1px solid rgba(42, 31, 26, 0.13);
+  padding-top: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.phase-card__label {
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--card-color, var(--color-accent));
+  margin: 0 0 0.25em;
+}
+
+.phase-card__body > p,
+.phase-card__section > p:not(.phase-card__label) {
+  color: var(--color-text);
+}
+
+/* The example is a line the learner could say, so it is set as speech in
+   the heading face. */
+.phase-card__example {
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--color-text);
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .phase-card {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10), 0 18px 38px -16px rgba(0, 0, 0, 0.32);
+  }
+  .phase-card__header { padding: var(--space-5) var(--space-6) var(--space-6); }
+  .phase-card__body { padding: var(--space-5) var(--space-6) var(--space-6); }
+  .phase-card__icon-disc { width: 5.5rem; height: 5.5rem; }
+  .phase-card__icon-disc .icon-5d { width: 2.75rem; height: 2.75rem; }
+  .phase-card__header-text h2 { font-size: 2.625rem; }
+  .phase-card__definition { font-size: 1.6875rem; }
+}
+
+.closing { font-style: italic; color: var(--color-text-secondary); }
+
+/* The two questions share one surface because they are asked together. */
+.power-questions {
+  margin: var(--space-4) 0;
+  padding: 0 var(--space-4);
+  list-style: none;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  counter-reset: power-question;
+}
+
+.power-question {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  counter-increment: power-question;
+}
+
+.power-question + .power-question {
+  border-top: 1px solid rgba(42, 31, 26, 0.13);
+}
+
+/* The number is generated content so AT hears the position once, from the
+   <ol>/<li>. axe skips ::before text, so contrast is checked by hand:
+   #935262 is 5.79:1 on white. */
+.power-question::before {
+  content: counter(power-question);
+  flex: none;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.25rem;
+  line-height: 1;
+  width: 0.75em;
+  color: #935262;
+}
+
+.power-question p { margin: 0; }
+
+/* The scenario illustration and eyebrow share one row of set size; the eyebrow
+   doubles as the screen's <h1>. Sizes keep the title from wrapping to three
+   lines at mobile widths. */
+.scenario-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* Tighter padding than other weighted screens, to limit scroll. */
+.screen--scenario.screen--weighted {
+  padding: var(--space-3) var(--space-4);
+}
+
+.scenario-illustration {
+  width: 124px;
+  height: 124px;
+  flex: none;
+}
+
+@media (min-width: 640px) {
+  .scenario-illustration { width: 140px; height: 140px; }
+}
+
+.scenario-meta__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.scenario-eyebrow {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 0;
+}
+
+/* --color-accent is 4.07:1 on --color-bg-weighted; #935262 gives 4.64:1 for
+   text there. Buttons, borders and .stem blockquote keep the token. */
+.screen--weighted .scenario-eyebrow,
+.screen--weighted .validation-message {
+  color: #935262;
+}
+
+.scenario-title {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.stem {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* Parent padding blocks margin collapse, so the global `p` bottom margin
+   would stack on it; this zeroes the last paragraph's. */
+.stem p:last-child { margin-bottom: 0; }
+
+.stem blockquote {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-accent);
+  font-weight: 500;
+}
+
+.scenario-form fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 var(--space-3);
+}
+
+.scenario-form legend {
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  padding: 0;
+  margin-bottom: var(--space-3);
+}
+
+.scenario-form label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid #E0D6C8;
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+  cursor: pointer;
+}
+
+.scenario-form label:not(:has(input:disabled)):hover { border-color: var(--color-accent); }
+
+.scenario-form input[type="radio"] {
+  font-size: 1.0625rem;
+  margin-top: 0.25em;
+  flex-shrink: 0;
+  width: 1.1em;
+  height: 1.1em;
+  accent-color: var(--color-accent);
+}
+
+.scenario-form input[type="radio"]:disabled { cursor: default; }
+
+.scenario-form label:has(input[type="radio"]:disabled) {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.validation-message {
+  color: var(--color-accent);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  margin: 0 0 var(--space-2);
+}
+
+.hint {
+  margin: var(--space-3) 0;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+}
+
+.hint summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+/* The chosen option and its feedback read as one box: the label drops its
+   bottom edge and the feedback continues it, indented to the option text. */
+.scenario-form label.is-chosen:has(input[type="radio"]:disabled) {
+  opacity: 1;
+  border-color: var(--color-text-secondary);
+}
+
+.scenario-form label.is-chosen:has(+ .feedback:not([hidden])) {
+  margin-bottom: 0;
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.feedback {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) calc(var(--space-3) + 1.1em + var(--space-2));
+  background: var(--color-surface);
+  border: 1px solid var(--color-text-secondary);
+  border-top: 1px solid #E0D6C8;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.feedback[hidden] { display: none; }
+
+.feedback p:last-child { margin-bottom: 0; }
+
+/* Neutral on every tier: color in this module means a D, and the label's
+   words are the signal. */
+.feedback__signal {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.comparison-list {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+
+.comparison-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.comparison-list li p { margin: 0; }
+
+/* D tokens clear 4.5:1 on --color-bg, so they clear it on white. */
+.comparison-list .comparison-d {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.125rem;
+}
+
+/* Matches the text column's ~3-line height, so it adds no row height. */
+.comparison-illustration {
+  width: 104px;
+  height: 104px;
+  flex: none;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+@media (min-width: 640px) {
+  .comparison-illustration { width: 108px; height: 108px; }
+}
+
+.comparison-percent {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.0625rem;
+}
+
+.debrief-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .debrief-actions { flex-direction: row; align-items: center; }
+}
+
+/* margin-top: 0 overrides .btn-continue's own margin-top (meant for
+   standalone placement after a form), which would otherwise push Retry
+   down against Exit in this flex row. */
+.debrief-retry {
+  margin-top: 0;
+}
+
+.btn-secondary {
+  font-family: var(--font-body);
+  font-weight: 500;
+  background: transparent;
+  border: 1px solid var(--color-text-secondary);
+  color: var(--color-text);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-4);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* Matches .btn-continue's 2px border so Retry and Exit render at the same
+   height (both have identical padding otherwise). Placed after
+   .btn-secondary deliberately — same specificity, so source order
+   decides, and this needs to win. */
+.debrief-exit {
+  border-width: 2px;
+}
+
+.btn-secondary:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+.exit-note {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+}
+
+.visually-hidden-optional {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}

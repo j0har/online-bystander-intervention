@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tincan xmlns="http://projecttincan.com/tincan.xsd">
+  <activities>
+    <activity id="https://joharsingh.com/xapi/dbi/module" type="http://adlnet.gov/expapi/activities/course">
+      <name lang="en-US">Online Bystander Intervention</name>
+      <description lang="en-US">Online Bystander Intervention — 5Ds scenario-based practice module. xAPI-first tracking (no SCORM-style score/status), cohort-level trend analysis.</description>
+      <launch lang="en-US">index.html</launch>
+    </activity>
+  </activities>
+</tincan>
